@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Namaste Order Desk</title>
+    <link rel="stylesheet" href="./Style.css">
+    <script src="./Script.js" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">N</span>
+                <div>
+                    <p>Indian Street Food & Co</p>
+                    <h1>Namaste Order Desk</h1>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <label class="order-mode">
+                    Order type
+                    <select id="orderType">
+                        <option>Dine in</option>
+                        <option>Takeaway</option>
+                        <option>Delivery</option>
+                    </select>
+                </label>
+                <label class="compact-field">
+                    Table
+                    <select id="tableNumber"></select>
+                </label>
+                <label class="compact-field">
+                    Server
+                    <input id="serverName" type="text" value="Richu">
+                </label>
+            </div>
+        </header>
+
+        <main class="workspace">
+            <section class="order-entry" aria-labelledby="entry-title">
+                <div class="entry-card">
+                    <div class="section-title">
+                        <p>Fast item lookup</p>
+                        <h2 id="entry-title">Type one letter to see suggestions</h2>
+                    </div>
+
+                    <div class="search-area">
+                        <label for="itemSearch">Menu item</label>
+                        <div class="search-box">
+                            <input id="itemSearch" type="text" placeholder="Try C for Chicken, M for Mango, V for Veg..." autocomplete="off" aria-autocomplete="list" aria-controls="suggestionsList">
+                            <button class="icon-button" id="clearSearch" type="button" aria-label="Clear search">x</button>
+                        </div>
+                        <div class="suggestions" id="suggestionsList" role="listbox" aria-label="Menu suggestions"></div>
+                    </div>
+
+                    <div class="quick-filters" aria-label="Menu categories"></div>
+
+                    <div class="selected-item" id="selectedItem" hidden>
+                        <div>
+                            <p id="selectedCategory"></p>
+                            <h3 id="selectedName"></h3>
+                            <span id="selectedTags"></span>
+                        </div>
+                        <strong id="selectedPrice"></strong>
+                    </div>
+
+                    <div class="add-row">
+                        <label>
+                            Quantity
+                            <span class="quantity-picker">
+                                <button id="quantityDown" type="button" aria-label="Decrease selected item quantity">-</button>
+                                <input id="quantityInput" type="number" min="1" max="99" value="1">
+                                <button id="quantityUp" type="button" aria-label="Increase selected item quantity">+</button>
+                            </span>
+                        </label>
+                        <label id="spiceLevelField" hidden>
+                            Spice level
+                            <input id="spiceLevel" type="hidden" value="Medium">
+                            <span class="spice-picker" role="group" aria-label="Spice level">
+                                <button type="button" data-spice="Mild">Mild</button>
+                                <button class="is-active" type="button" data-spice="Medium">Medium</button>
+                                <button type="button" data-spice="Hot">Hot</button>
+                            </span>
+                        </label>
+                        <label>
+                            Notes
+                            <input id="itemNotes" type="text" placeholder="No onion, extra spicy...">
+                        </label>
+                        <button class="primary-button" id="addItem" type="button" disabled>Add to order</button>
+                    </div>
+                </div>
+
+                <section class="menu-panel" aria-labelledby="menu-title">
+                    <div class="section-title inline-title">
+                        <div>
+                            <p>Categories</p>
+                            <h2 id="menu-title">Click a category to show or hide items</h2>
+                        </div>
+                        <button class="secondary-button" id="resetMenu" type="button">Reset menu</button>
+                    </div>
+                    <div class="menu-grid" id="menuGrid"></div>
+                </section>
+
+                <section class="menu-editor" aria-labelledby="editor-title">
+                    <div class="section-title">
+                        <p>Menu setup</p>
+                        <h2 id="editor-title">Add the rest of your menu here</h2>
+                    </div>
+                    <form id="menuForm" class="menu-form">
+                        <label>
+                            Dish name
+                            <input id="newItemName" type="text" placeholder="Paneer Tikka Salad">
+                        </label>
+                        <label>
+                            Category
+                            <input id="newItemCategory" type="text" placeholder="Salads">
+                        </label>
+                        <label>
+                            Price
+                            <input id="newItemPrice" type="number" min="0" step="0.05" placeholder="11.50">
+                        </label>
+                        <label>
+                            Tags
+                            <input id="newItemTags" type="text" placeholder="veg, spicy, new">
+                        </label>
+                        <button class="secondary-button" type="submit">Add dish</button>
+                    </form>
+                </section>
+            </section>
+
+            <aside class="ticket-panel" aria-labelledby="ticket-title">
+                <div class="ticket" id="currentTicket">
+                    <div class="ticket-head">
+                        <div>
+                            <p>Current order</p>
+                            <h2 id="ticket-title">Table <span id="ticketTable">12</span></h2>
+                        </div>
+                        <span id="ticketMode">Dine in</span>
+                    </div>
+
+                    <div class="ticket-meta">
+                        <span>Server: <strong id="ticketServer">Richu</strong></span>
+                        <span id="ticketTime"></span>
+                    </div>
+
+                    <div class="empty-order" id="emptyOrder">
+                        Start typing the first letter of any menu item, choose a suggestion, then add it here.
+                    </div>
+                    <div class="order-lines" id="orderLines"></div>
+
+                    <div class="totals">
+                        <div><span>Subtotal</span><strong id="subtotal">EUR 0.00</strong></div>
+                        <div class="grand-total"><span>Total</span><strong id="grandTotal">EUR 0.00</strong></div>
+                    </div>
+
+                    <div class="ticket-actions">
+                        <button class="secondary-button" id="copyOrder" type="button">Copy order</button>
+                        <button class="secondary-button" id="saveOrder" type="button" disabled>Complete order</button>
+                        <button class="secondary-button danger" id="clearOrder" type="button">Clear</button>
+                        <button class="primary-button" id="printOrder" type="button">Print</button>
+                    </div>
+                </div>
+
+                <section class="history-card" aria-labelledby="history-title">
+                    <div class="history-head">
+                        <div>
+                            <p>Saved orders</p>
+                            <h2 id="history-title">Order history</h2>
+                        </div>
+                        <button class="secondary-button danger" id="clearHistory" type="button">Clear history</button>
+                    </div>
+                    <div class="empty-order" id="emptyHistory">Completed orders will appear here.</div>
+                    <div class="history-list" id="historyList"></div>
+                </section>
+
+                <div class="notice">
+                    <strong>Menu source</strong>
+                    <p>The attached screenshots were used only as menu references. You can add, edit, or reset items without touching the code.</p>
+                </div>
+
+                <div class="reference-card" aria-label="Menu reference screenshots">
+                    <strong>Reference pages</strong>
+                    <div class="reference-thumbs">
+                        <img src="./MenuReferences/menu-page-2.png" alt="Menu page showing kathi rolls and salads">
+                        <img src="./MenuReferences/menu-page-4.png" alt="Menu page showing Indo Chinese, rice, noodles, and combos">
+                        <img src="./MenuReferences/menu-page-6.png" alt="Menu page showing curry, bowls, sandwiches, and chaat">
+                        <img src="./MenuReferences/menu-page-8.png" alt="Menu page showing small plates, biryani, drinks, and extras">
+                        <img src="./MenuReferences/menu-page-10.png" alt="Menu page showing sweets and restaurant information">
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <div class="mobile-order-bar" id="mobileOrderBar">
+            <div>
+                <span id="mobileOrderCount">0 items</span>
+                <strong id="mobileOrderTotal">EUR 0.00</strong>
+            </div>
+            <button id="viewOrder" type="button">View order</button>
+        </div>
+    </div>
+</body>
+</html>
