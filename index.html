@@ -3,7 +3,7 @@
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Namaste Order Desk</title>
+    <title>Indian Street Food Order Desk</title>
     <link rel="stylesheet" href="./Style.css">
     <script src="./Script.js" defer></script>
 </head>
@@ -11,10 +11,10 @@
     <div class="app-shell">
         <header class="topbar">
             <div class="brand">
-                <span class="brand-mark" aria-hidden="true">N</span>
+                <img class="brand-logo" src="./Brand/indian-street-food-logo.png" alt="Indian Street Food & Co">
                 <div>
                     <p>Indian Street Food & Co</p>
-                    <h1>Namaste Order Desk</h1>
+                    <h1>Order Desk</h1>
                 </div>
             </div>
             <div class="topbar-actions">
@@ -29,6 +29,10 @@
                 <label class="compact-field">
                     Table
                     <select id="tableNumber"></select>
+                </label>
+                <label class="compact-field customer-name-field" id="customerNameField" hidden>
+                    Customer
+                    <input id="customerName" type="text" placeholder="Customer name">
                 </label>
                 <label class="compact-field">
                     Server
@@ -54,8 +58,6 @@
                         <div class="suggestions" id="suggestionsList" role="listbox" aria-label="Menu suggestions"></div>
                     </div>
 
-                    <div class="quick-filters" aria-label="Menu categories"></div>
-
                     <div class="selected-item" id="selectedItem" hidden>
                         <div>
                             <p id="selectedCategory"></p>
@@ -66,14 +68,6 @@
                     </div>
 
                     <div class="add-row">
-                        <label>
-                            Quantity
-                            <span class="quantity-picker">
-                                <button id="quantityDown" type="button" aria-label="Decrease selected item quantity">-</button>
-                                <input id="quantityInput" type="number" min="1" max="99" value="1">
-                                <button id="quantityUp" type="button" aria-label="Increase selected item quantity">+</button>
-                            </span>
-                        </label>
                         <label id="spiceLevelField" hidden>
                             Spice level
                             <input id="spiceLevel" type="hidden" value="Medium">
@@ -84,10 +78,20 @@
                             </span>
                         </label>
                         <label>
+                            Quantity
+                            <span class="quantity-picker">
+                                <input id="quantityInput" type="hidden" value="1">
+                                <button type="button" data-add-quantity="1">1</button>
+                                <button type="button" data-add-quantity="2">2</button>
+                                <button type="button" data-add-quantity="3">3</button>
+                                <button type="button" data-add-quantity="4">4</button>
+                            </span>
+                        </label>
+                        <label>
                             Notes
                             <input id="itemNotes" type="text" placeholder="No onion, extra spicy...">
                         </label>
-                        <button class="primary-button" id="addItem" type="button" disabled>Add to order</button>
+                        <button class="primary-button add-button-fallback" id="addItem" type="button" disabled hidden>Add to order</button>
                     </div>
                 </div>
 
@@ -99,6 +103,7 @@
                         </div>
                         <button class="secondary-button" id="resetMenu" type="button">Reset menu</button>
                     </div>
+                    <div class="quick-filters" aria-label="Menu categories"></div>
                     <div class="menu-grid" id="menuGrid"></div>
                 </section>
 
@@ -134,7 +139,7 @@
                     <div class="ticket-head">
                         <div>
                             <p>Current order</p>
-                            <h2 id="ticket-title">Table <span id="ticketTable">12</span></h2>
+                            <h2 id="ticket-title"><span id="ticketSubjectLabel">Table</span> <span id="ticketTable">12</span></h2>
                         </div>
                         <span id="ticketMode">Dine in</span>
                     </div>

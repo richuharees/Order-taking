@@ -1,4 +1,4 @@
-# Namaste Order Desk
+# Indian Street Food Order Desk
 
 Mobile-friendly restaurant order-taking website for waiters.
 
@@ -7,6 +7,7 @@ Mobile-friendly restaurant order-taking website for waiters.
 - `index.html` - website page
 - `Style.css` - mobile and desktop styling
 - `Script.js` - menu search, order ticket, table selection, spice levels, and order history
+- `Brand/` - Indian Street Food logo used in the header
 - `MenuReferences/` - menu reference screenshots
 
 ## GitHub Upload

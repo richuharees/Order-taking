@@ -1,4 +1,6 @@
 const STORAGE_KEY = "namaste-order-desk-menu";
+const MENU_VERSION_KEY = "namaste-order-desk-menu-version";
+const MENU_VERSION = "2026-08-19-waiter-flow-2";
 const HISTORY_KEY = "namaste-order-desk-history";
 
 const starterMenu = [
@@ -40,10 +42,6 @@ const starterMenu = [
     { name: "Street Style Chole Chawal", category: "Street Style Curry", price: 15.5, tags: ["veg", "new"] },
     { name: "Street Style Veg Bowl", category: "Bowls", price: 14.95, tags: ["veg"] },
     { name: "Street Style Non-Veg Bowl", category: "Bowls", price: 15.5, tags: ["chicken"] },
-    { name: "Bombay Sandwich", category: "Grilled Sandwich", price: 12.5, tags: ["veg"] },
-    { name: "Vegetarian Sandwich", category: "Grilled Sandwich", price: 12.5, tags: ["veg"] },
-    { name: "Chicken Tikka Sandwich", category: "Grilled Sandwich", price: 12.5, tags: ["chicken"] },
-    { name: "Street Style Paneer Tikka Grilled Sandwich", category: "Grilled Sandwich", price: 12.5, tags: ["veg", "new"] },
     { name: "Chicken Tikka Loaded Fries", category: "Grilled Sandwich", price: 12.5, tags: ["chicken", "new"] },
     { name: "Gol Gappe Pani Puri 5pcs", category: "Chaat", price: 6.5, tags: ["veg"] },
     { name: "Chatpati Chaat Papdi", category: "Chaat", price: 9.95, tags: ["veg"] },
@@ -71,10 +69,8 @@ const starterMenu = [
     { name: "Lamb Biryani", category: "Biryani", price: 22.5, tags: ["mutton"] },
     { name: "Vegetable Biryani", category: "Biryani", price: 17.5, tags: ["veg"] },
     { name: "Masala Chai", category: "Hot Drinks", price: 3.5, tags: ["drink"] },
-    { name: "Espresso", category: "Hot Drinks", price: 3.5, tags: ["drink"] },
-    { name: "Coffee", category: "Hot Drinks", price: 3.5, tags: ["drink"] },
-    { name: "Cappuccino", category: "Hot Drinks", price: 4.5, tags: ["drink"] },
-    { name: "Latte Macchiato", category: "Hot Drinks", price: 4.95, tags: ["drink"] },
+    { name: "Karak Chai", category: "Hot Drinks", price: 3.5, tags: ["drink"] },
+    { name: "Elaichi Chai", category: "Hot Drinks", price: 3.5, tags: ["drink"] },
     { name: "Pista Kesar Lassi", category: "Cold Drinks", price: 6.5, tags: ["drink"] },
     { name: "Mango Lassi", category: "Cold Drinks", price: 5.95, tags: ["drink"] },
     { name: "Sweet Lassi", category: "Cold Drinks", price: 5.95, tags: ["drink"] },
@@ -83,10 +79,15 @@ const starterMenu = [
     { name: "Nimbu Masala", category: "Street Drinks", price: 4.5, tags: ["drink"] },
     { name: "Masala Coke", category: "Street Drinks", price: 4.5, tags: ["drink"] },
     { name: "Jaljeera", category: "Street Drinks", price: 4.5, tags: ["drink"] },
-    { name: "Fresh Orange Juice", category: "Street Drinks", price: 4.5, tags: ["drink"] },
     { name: "Limca", category: "Street Drinks", price: 3.5, tags: ["drink"] },
     { name: "Thumbs Up", category: "Street Drinks", price: 3.5, tags: ["drink"] },
-    { name: "Soft Drinks", category: "Street Drinks", price: 3.5, tags: ["drink"] },
+    { name: "Coke", category: "Street Drinks", price: 3.5, tags: ["drink"] },
+    { name: "Coke Zero", category: "Street Drinks", price: 3.5, tags: ["drink"] },
+    { name: "Fanta", category: "Street Drinks", price: 3.5, tags: ["drink"] },
+    { name: "Goli Soda", category: "Street Drinks", price: 3.5, tags: ["drink"] },
+    { name: "Frooti", category: "Street Drinks", price: 3.5, tags: ["drink"] },
+    { name: "Frooti 300 ml", category: "Street Drinks", price: 3.5, tags: ["drink"] },
+    { name: "Water", category: "Street Drinks", price: 2, tags: ["drink"] },
     { name: "Extra Cholay", category: "Extras", price: 4.95, tags: ["extra"] },
     { name: "Extra Bhature", category: "Extras", price: 4.5, tags: ["extra"] },
     { name: "Extra Pao", category: "Extras", price: 2.5, tags: ["extra"] },
@@ -120,8 +121,7 @@ const selectedCategory = document.querySelector("#selectedCategory");
 const selectedTags = document.querySelector("#selectedTags");
 const selectedPrice = document.querySelector("#selectedPrice");
 const quantityInput = document.querySelector("#quantityInput");
-const quantityDownButton = document.querySelector("#quantityDown");
-const quantityUpButton = document.querySelector("#quantityUp");
+const quantityButtons = document.querySelectorAll("[data-add-quantity]");
 const spiceLevelField = document.querySelector("#spiceLevelField");
 const spiceLevelInput = document.querySelector("#spiceLevel");
 const spiceButtons = document.querySelectorAll("[data-spice]");
@@ -134,8 +134,12 @@ const emptyOrder = document.querySelector("#emptyOrder");
 const subtotalElement = document.querySelector("#subtotal");
 const grandTotalElement = document.querySelector("#grandTotal");
 const tableNumber = document.querySelector("#tableNumber");
+const tableField = tableNumber.closest("label");
+const customerNameField = document.querySelector("#customerNameField");
+const customerNameInput = document.querySelector("#customerName");
 const serverName = document.querySelector("#serverName");
 const orderType = document.querySelector("#orderType");
+const ticketSubjectLabel = document.querySelector("#ticketSubjectLabel");
 const ticketTable = document.querySelector("#ticketTable");
 const ticketServer = document.querySelector("#ticketServer");
 const ticketMode = document.querySelector("#ticketMode");
@@ -151,6 +155,12 @@ const viewOrderButton = document.querySelector("#viewOrder");
 
 function loadMenu() {
     try {
+        if (localStorage.getItem(MENU_VERSION_KEY) !== MENU_VERSION) {
+            localStorage.setItem(MENU_VERSION_KEY, MENU_VERSION);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(starterMenu));
+            return starterMenu;
+        }
+
         const savedMenu = JSON.parse(localStorage.getItem(STORAGE_KEY));
         return Array.isArray(savedMenu) && savedMenu.length ? savedMenu : starterMenu;
     } catch {
@@ -159,6 +169,7 @@ function loadMenu() {
 }
 
 function saveMenu() {
+    localStorage.setItem(MENU_VERSION_KEY, MENU_VERSION);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.menu));
 }
 
@@ -226,6 +237,22 @@ function getVisibleMenu() {
 
 function getOrderSubtotal() {
     return state.order.reduce((sum, line) => sum + line.item.price * line.quantity, 0);
+}
+
+function needsCustomerName() {
+    return orderType.value === "Takeaway" || orderType.value === "Delivery";
+}
+
+function getOrderSubjectLabel() {
+    return needsCustomerName() ? "Customer" : "Table";
+}
+
+function getOrderSubject() {
+    if (needsCustomerName()) {
+        return customerNameInput.value.trim() || "Name needed";
+    }
+
+    return tableNumber.value.trim() || "-";
 }
 
 function setSelectedQuantity(value) {
@@ -377,7 +404,6 @@ function addSelectedItem() {
     selectedItemPanel.hidden = true;
     spiceLevelField.hidden = true;
     addItemButton.disabled = true;
-    searchInput.focus();
     renderOrder();
 }
 
@@ -425,7 +451,11 @@ function renderTableOptions() {
 }
 
 function syncTicketMeta() {
-    ticketTable.textContent = tableNumber.value.trim() || "-";
+    const customerOrder = needsCustomerName();
+    tableField.hidden = customerOrder;
+    customerNameField.hidden = !customerOrder;
+    ticketSubjectLabel.textContent = getOrderSubjectLabel();
+    ticketTable.textContent = getOrderSubject();
     ticketServer.textContent = serverName.value.trim() || "-";
     ticketMode.textContent = orderType.value;
     ticketTime.textContent = new Intl.DateTimeFormat("en-GB", {
@@ -441,10 +471,10 @@ function renderHistory() {
     historyList.innerHTML = state.orderHistory.slice(0, 12).map((order) => `
         <article class="history-order">
             <header>
-                <strong>${escapeHtml(order.table)}</strong>
+                <strong>${escapeHtml(order.subject || order.table)}</strong>
                 <strong>${formatMoney(order.total)}</strong>
             </header>
-            <small>${escapeHtml(order.mode)} - ${escapeHtml(order.server)} - ${escapeHtml(order.createdAt)}</small>
+            <small>${escapeHtml(order.subjectLabel || "Table")}: ${escapeHtml(order.subject || order.table)} - ${escapeHtml(order.mode)} - ${escapeHtml(order.server)} - ${escapeHtml(order.createdAt)}</small>
             <ul>
                 ${order.items.map((item) => `
                     <li>${item.quantity} x ${escapeHtml(item.name)}${item.details ? ` (${escapeHtml(item.details)})` : ""}</li>
@@ -471,6 +501,8 @@ function completeOrder() {
             minute: "2-digit"
         }).format(now),
         table: tableNumber.value || "-",
+        subjectLabel: getOrderSubjectLabel(),
+        subject: getOrderSubject(),
         server: serverName.value.trim() || "-",
         mode: orderType.value,
         total: getOrderSubtotal(),
@@ -498,7 +530,7 @@ function copyOrder() {
     const subtotal = getOrderSubtotal();
     const text = [
         `Order: ${orderType.value}`,
-        `Table: ${tableNumber.value || "-"}`,
+        `${getOrderSubjectLabel()}: ${getOrderSubject()}`,
         `Server: ${serverName.value || "-"}`,
         "",
         ...lines,
@@ -629,9 +661,12 @@ clearSearchButton.addEventListener("click", () => {
 });
 
 addItemButton.addEventListener("click", addSelectedItem);
-quantityDownButton.addEventListener("click", () => setSelectedQuantity(Number(quantityInput.value) - 1));
-quantityUpButton.addEventListener("click", () => setSelectedQuantity(Number(quantityInput.value) + 1));
-quantityInput.addEventListener("input", () => setSelectedQuantity(quantityInput.value));
+quantityButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        setSelectedQuantity(button.dataset.addQuantity);
+        addSelectedItem();
+    });
+});
 spiceButtons.forEach((button) => {
     button.addEventListener("click", () => setSpiceLevel(button.dataset.spice));
 });
@@ -655,7 +690,7 @@ document.querySelector("#resetMenu").addEventListener("click", () => {
     renderSuggestions();
 });
 
-[tableNumber, serverName, orderType].forEach((input) => input.addEventListener("input", syncTicketMeta));
+[tableNumber, customerNameInput, serverName, orderType].forEach((input) => input.addEventListener("input", syncTicketMeta));
 [tableNumber, orderType].forEach((input) => input.addEventListener("change", syncTicketMeta));
 saveOrderButton.addEventListener("click", completeOrder);
 clearHistoryButton.addEventListener("click", () => {
